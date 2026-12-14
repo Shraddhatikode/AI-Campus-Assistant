@@ -1,0 +1,22 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  ai-service:
+    build: ./ai-service
+    env_file: [./ai-service/.env]
+    environment: { BACKEND_ORIGIN: http://backend:5000 }
+  backend:
+    build: ./backend
+    env_file: [./backend/.env]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/campusconnect
+      AI_SERVICE_URL: http://ai-service:8000
+      CLIENT_ORIGIN: http://localhost:8080
+    depends_on: [mongo, ai-service]
+    volumes: [uploads:/app/uploads]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: { mongo-data: {}, uploads: {} }
